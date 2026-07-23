@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design system — thème sombre "codeur"
-   Base bleu-nuit, une seule couleur d'accent : ember électrique (#FF4D00).
+   Design system — thème sombre chaud "aurora"
+   Base violet-nuit chaude, double accent : iris électrique (#8A78FF) et
+   rose (#FF70A6) pour les dégradés et halos.
 --------------------------------------------------------------------------- */
 
 :root {
-  --base: #0a0b10;
-  --raised: #0e1016;
-  --ink: #e9eaf0;
-  --muted: #9ba0ae;
-  --faint: #7f8494;
-  --accent: #ff4d00;
-  --accent-soft: #ff6b2c;
-  --line: rgba(233, 234, 240, 0.08);
+  --base: #0e0c14;
+  --raised: #17141f;
+  --ink: #f2eff7;
+  --muted: #a8a3b6;
+  --faint: #726d80;
+  --accent: #8a78ff;
+  --accent-soft: #a99bff;
+  --accent-2: #ff70a6;
+  --line: rgba(242, 239, 247, 0.09);
 }
 
 @theme inline {
@@ -24,10 +26,11 @@
   --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
   --color-line: var(--line);
 
   --font-sans: var(--font-outfit), system-ui, sans-serif;
-  --font-display: var(--font-unbounded), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
@@ -37,7 +40,13 @@ html {
 }
 
 body {
-  background: var(--base);
+  /* Halo iris diffus en haut de page : le fond n'est plus un aplat froid mais
+     une lueur chaude qui donne de la profondeur (repeint une seule fois). */
+  background:
+    radial-gradient(125% 80% at 50% -12%, rgba(138, 120, 255, 0.11), transparent 58%),
+    radial-gradient(90% 60% at 92% 8%, rgba(255, 112, 166, 0.06), transparent 55%),
+    var(--base);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-outfit), system-ui, sans-serif;
   overflow-x: hidden;
@@ -46,7 +55,7 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: #0a0b10;
+  color: var(--base);
 }
 
 /* Focus clavier visible, teinté accent */
@@ -64,9 +73,145 @@ body {
   background: var(--base);
 }
 ::-webkit-scrollbar-thumb {
-  background: #23262f;
+  background: #2a2636;
   border-radius: 8px;
   border: 2px solid var(--base);
+}
+
+/* ---------------------------------------------------------------------------
+   Texte en dégradé (titres signature)
+--------------------------------------------------------------------------- */
+
+.text-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--accent-soft) 0%,
+    var(--accent) 28%,
+    var(--accent-2) 68%,
+    var(--accent-soft) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+   Aurora — fond animé du hero : nappes de couleur floutées qui dérivent
+--------------------------------------------------------------------------- */
+
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  will-change: transform;
+  pointer-events: none;
+}
+.aurora-a {
+  top: -18%;
+  left: -12%;
+  width: 58vw;
+  height: 58vw;
+  opacity: 0.5;
+  background: radial-gradient(circle at 32% 32%, var(--accent), transparent 68%);
+  animation: aurora-a 19s ease-in-out infinite alternate;
+}
+.aurora-b {
+  bottom: -24%;
+  right: -14%;
+  width: 54vw;
+  height: 54vw;
+  opacity: 0.42;
+  background: radial-gradient(circle at 60% 40%, var(--accent-2), transparent 68%);
+  animation: aurora-b 23s ease-in-out infinite alternate;
+}
+.aurora-c {
+  top: 14%;
+  right: 12%;
+  width: 42vw;
+  height: 42vw;
+  opacity: 0.32;
+  background: radial-gradient(circle, #6f5cff, transparent 70%);
+  animation: aurora-c 27s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-a {
+  from { transform: translate3d(-8%, -5%, 0) scale(1); }
+  to { transform: translate3d(12%, 9%, 0) scale(1.16); }
+}
+@keyframes aurora-b {
+  from { transform: translate3d(6%, 8%, 0) scale(1.1); }
+  to { transform: translate3d(-10%, -6%, 0) scale(1); }
+}
+@keyframes aurora-c {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-12%, 10%, 0) scale(1.2); }
+}
+
+/* ---------------------------------------------------------------------------
+   Marquee — bande de mots-clés qui défile en continu
+--------------------------------------------------------------------------- */
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+}
+.marquee-track {
+  animation: marquee 34s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------------------------------------------------------------------------
+   Anneau dégradé rotatif (avatar) + flottement doux
+--------------------------------------------------------------------------- */
+
+@property --ring-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.avatar-ring {
+  background: conic-gradient(
+    from var(--ring-angle),
+    var(--accent),
+    var(--accent-2),
+    var(--accent-soft),
+    var(--accent)
+  );
+  animation: ring-spin 16s linear infinite;
+}
+@keyframes ring-spin {
+  to {
+    --ring-angle: 360deg;
+  }
+}
+
+.float-slow {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -146,7 +291,7 @@ body {
     border-radius: inherit;
     background: radial-gradient(
       420px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 77, 0, 0.075),
+      rgba(138, 120, 255, 0.10),
       transparent 65%
     );
     opacity: 0;
@@ -193,7 +338,7 @@ html.cursor-active label {
   padding: 10px 16px;
   border-radius: 10px;
   background: var(--accent);
-  color: #0a0b10;
+  color: var(--base);
   font-weight: 600;
   transition: top 0.2s ease;
 }
@@ -205,8 +350,8 @@ html.cursor-active label {
 .field {
   width: 100%;
   border-radius: 12px;
-  border: 1px solid rgba(233, 234, 240, 0.45);
-  background: rgba(10, 11, 16, 0.55);
+  border: 1px solid rgba(242, 239, 247, 0.16);
+  background: rgba(14, 12, 20, 0.55);
   padding: 12px 14px;
   color: var(--ink);
   transition: border-color 0.25s ease, background-color 0.25s ease;
@@ -215,15 +360,15 @@ html.cursor-active label {
   color: var(--faint);
 }
 .field:hover {
-  border-color: rgba(233, 234, 240, 0.6);
+  border-color: rgba(242, 239, 247, 0.28);
 }
 .field:focus {
   border-color: var(--accent);
-  background: rgba(10, 11, 16, 0.75);
+  background: rgba(14, 12, 20, 0.75);
 }
 select.field {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239ba0ae' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a8a3b6' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
 }

@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { DotGrid } from "@/components/ui/DotGrid";
+import { Aurora } from "@/components/ui/Aurora";
 import { SplitTitle } from "@/components/ui/SplitTitle";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { useLenis } from "@/components/providers/LenisProvider";
@@ -22,8 +22,8 @@ export function Hero() {
     offset: ["start start", "end start"],
   });
   const opacity = useTransform(scrollYProgress, [0, 0.75], reduced ? [1, 1] : [1, 0]);
-  const y = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, -110]);
-  const scale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [1, 0.96]);
+  const y = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, -120]);
+  const scale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [1, 0.955]);
 
   const scrollToContact = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -37,47 +37,61 @@ export function Hero() {
     }
   };
 
+  // Ease "expo out" partagé avec le reste du site (entrées douces et lentes)
+  const ease = [0.16, 1, 0.3, 1] as const;
+
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[100dvh] flex-col justify-end overflow-hidden"
+      className="relative flex min-h-[100dvh] flex-col justify-center overflow-hidden"
       aria-label="Introduction"
     >
-      <DotGrid />
+      <Aurora />
 
-      {/* Vignette : fond vivant mais texte toujours lisible */}
+      {/* Vignette : nappes vivantes mais texte toujours lisible */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_30%_20%,transparent_40%,rgba(10,11,16,0.85)_100%)]"
-      />
-      {/* Halo ember discret, hors champ en bas à droite */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 -bottom-64 h-[560px] w-[560px] rounded-full bg-accent/10 blur-[140px]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(125%_95%_at_30%_25%,transparent_38%,rgba(14,12,20,0.82)_100%)]"
       />
       {/* Fondu vers le fond : pas de bord net quand le hero sort de l'écran */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-base"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-base"
       />
 
       <motion.div
         style={{ opacity, y, scale }}
-        className="relative mx-auto w-full max-w-[1400px] px-5 pb-28 pt-40 md:px-10 md:pb-24"
+        className="relative mx-auto w-full max-w-[1400px] px-5 pb-24 pt-36 md:px-10 md:pb-20 md:pt-40"
       >
+        {/* Badge de disponibilité */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1, ease }}
+          className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-line bg-white/[0.03] px-4 py-2 font-mono text-[11px] tracking-wide text-muted backdrop-blur-sm md:text-xs"
+        >
+          <span className="relative flex size-2" aria-hidden="true">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" />
+            <span className="relative inline-flex size-2 rounded-full bg-accent" />
+          </span>
+          disponible pour un projet
+        </motion.div>
+
         <p className="mb-6 font-mono text-xs tracking-widest text-muted md:text-sm">
           <span className="text-accent">{"//"}</span> {SITE.role.toLowerCase()}
         </p>
 
-        <h1 className="font-display text-[clamp(4rem,16.5vw,15.5rem)] font-extrabold uppercase leading-[0.92] tracking-tight text-ink">
-          <SplitTitle text={SITE.name} onMount delay={0.25} />
+        <h1 className="font-display text-[clamp(4rem,16.5vw,15.5rem)] font-extrabold uppercase leading-[0.9] tracking-tight">
+          <span className="text-gradient">
+            <SplitTitle text={SITE.name} onMount delay={0.25} />
+          </span>
         </h1>
 
         <div className="mt-10 flex flex-col gap-10 md:mt-12 md:flex-row md:items-end md:justify-between">
           <motion.p
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.9, delay: 0.9, ease }}
             className="max-w-[34ch] text-lg leading-relaxed text-muted md:text-2xl"
           >
             {SITE.tagline}
@@ -86,14 +100,14 @@ export function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 1.05, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.9, delay: 1.05, ease }}
             className="flex items-center gap-6"
           >
             <Magnetic>
               <a
                 href="#contact"
                 onClick={scrollToContact}
-                className="group inline-flex items-center gap-3 rounded-full bg-accent px-7 py-4 font-medium text-[#0a0b10] transition-colors duration-300 hover:bg-accent-soft active:scale-[0.98]"
+                className="group inline-flex items-center gap-3 rounded-full bg-accent px-7 py-4 font-medium text-[var(--base)] shadow-[0_18px_50px_-18px_rgba(138,120,255,0.9)] transition-colors duration-300 hover:bg-accent-soft active:scale-[0.98]"
               >
                 Un projet en tête ?
                 <span
