@@ -1,26 +1,241 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Design system — thème sombre "codeur"
+   Base bleu-nuit, une seule couleur d'accent : ember électrique (#FF4D00).
+--------------------------------------------------------------------------- */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --base: #0a0b10;
+  --raised: #0e1016;
+  --ink: #e9eaf0;
+  --muted: #9ba0ae;
+  --faint: #7f8494;
+  --accent: #ff4d00;
+  --accent-soft: #ff6b2c;
+  --line: rgba(233, 234, 240, 0.08);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-base: var(--base);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-line: var(--line);
+
+  --font-sans: var(--font-outfit), system-ui, sans-serif;
+  --font-display: var(--font-unbounded), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--base);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--base);
+  color: var(--ink);
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: #0a0b10;
+}
+
+/* Focus clavier visible, teinté accent */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Scrollbar discrète */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--base);
+}
+::-webkit-scrollbar-thumb {
+  background: #23262f;
+  border-radius: 8px;
+  border: 2px solid var(--base);
+}
+
+/* ---------------------------------------------------------------------------
+   Liquid glass — panneau translucide, bord réfractif, reflet spéculaire haut
+--------------------------------------------------------------------------- */
+
+.glass {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.018) 100%
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 30px 70px -25px rgba(0, 0, 0, 0.65);
+}
+
+/* Fin reflet spéculaire sur le bord haut */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto 12%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Variante sans backdrop-filter : même matière, pas de flou. À utiliser sur
+   les panneaux posés sur fond uni (le flou y est indiscernable) pour limiter
+   le nombre de régions backdrop-filter repeintes à chaque frame de scroll. */
+.glass-flat {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 30px 70px -25px rgba(0, 0, 0, 0.65);
+}
+
+.glass-flat::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto 12%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Glow qui suit la souris sur les panneaux glass (desktop uniquement).
+   --mx / --my sont posés en JS par le composant Glass. */
+@media (pointer: fine) {
+  .glass-spot::after,
+  .glass-flat.glass-spot::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 77, 0, 0.075),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+  }
+  .glass-spot:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Détails
+--------------------------------------------------------------------------- */
+
+/* Grain très subtil sur tout l'écran (calque fixe, jamais repeint au scroll) */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Curseur custom : le natif est masqué uniquement quand le JS l'active */
+html.cursor-active,
+html.cursor-active a,
+html.cursor-active button,
+html.cursor-active [role="button"],
+html.cursor-active input,
+html.cursor-active textarea,
+html.cursor-active select,
+html.cursor-active label {
+  cursor: none;
+}
+
+/* Lien "aller au contenu" (accessibilité) */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #0a0b10;
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+.skip-link:focus-visible {
+  top: 16px;
+}
+
+/* Champs de formulaire */
+.field {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(233, 234, 240, 0.45);
+  background: rgba(10, 11, 16, 0.55);
+  padding: 12px 14px;
+  color: var(--ink);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+.field::placeholder {
+  color: var(--faint);
+}
+.field:hover {
+  border-color: rgba(233, 234, 240, 0.6);
+}
+.field:focus {
+  border-color: var(--accent);
+  background: rgba(10, 11, 16, 0.75);
+}
+select.field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239ba0ae' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* Respect strict de prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
