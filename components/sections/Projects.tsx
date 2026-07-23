@@ -25,7 +25,7 @@ export function Projects() {
           la marque du projet */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[620px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,77,0,0.10),rgba(255,77,0,0.04),transparent)] blur-[70px]"
+        className="pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[620px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(138,120,255,0.12),rgba(138,120,255,0.05),transparent)] blur-[70px]"
       />
 
       <div className="mx-auto w-full max-w-[1400px] px-5 md:px-10">

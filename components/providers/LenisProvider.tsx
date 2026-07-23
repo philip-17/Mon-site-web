@@ -27,7 +27,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     }
 
     const instance = new Lenis({
-      duration: 1.15,
+      duration: 1.25,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       // Lenis intercepte toute ancre same-page (dont le skip-link) avec le
       // même offset que la nav, au lieu de laisser le saut natif être annulé

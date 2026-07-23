@@ -206,7 +206,7 @@ export function Contact() {
                       type="submit"
                       aria-disabled={status === "sending"}
                       aria-busy={status === "sending"}
-                      className="inline-flex items-center gap-3 rounded-full bg-accent px-7 py-4 font-medium text-[#0a0b10] transition-colors duration-300 hover:bg-accent-soft active:scale-[0.98] aria-busy:cursor-wait aria-busy:opacity-60"
+                      className="inline-flex items-center gap-3 rounded-full bg-accent px-7 py-4 font-medium text-[var(--base)] shadow-[0_18px_50px_-18px_rgba(138,120,255,0.9)] transition-colors duration-300 hover:bg-accent-soft active:scale-[0.98] aria-busy:cursor-wait aria-busy:opacity-60"
                     >
                       {status === "sending" ? "Envoi en cours…" : "Envoyer"}
                     </button>

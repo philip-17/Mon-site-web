@@ -44,8 +44,8 @@ export function CustomCursor() {
       if (hovering !== lastHover) {
         lastHover = hovering;
         ring.style.borderColor = hovering
-          ? "rgba(255, 77, 0, 0.65)"
-          : "rgba(233, 234, 240, 0.35)";
+          ? "rgba(138, 120, 255, 0.75)"
+          : "rgba(242, 239, 247, 0.4)";
       }
       // Anneau arrivé à destination : on coupe la boucle jusqu'au prochain move
       if (Math.abs(x - ringX) < 0.3 && Math.abs(y - ringY) < 0.3) {

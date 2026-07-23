@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Unbounded, Outfit, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Outfit, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { LenisProvider } from "@/components/providers/LenisProvider";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 
-const unbounded = Unbounded({
-  variable: "--font-unbounded",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
 });
 
@@ -40,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${unbounded.variable} ${outfit.variable} ${jetbrains.variable} antialiased`}
+      className={`${bricolage.variable} ${outfit.variable} ${jetbrains.variable} antialiased`}
     >
       <body>
         {/* Filet no-JS : framer-motion sérialise les états initiaux cachés
