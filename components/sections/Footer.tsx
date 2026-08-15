@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SITE } from "@/lib/data";
 import { CopyrightYear } from "@/components/ui/CopyrightYear";
 
@@ -9,6 +10,12 @@ export function Footer() {
           © <CopyrightYear /> {SITE.name} · {SITE.handle}
         </p>
         <div className="flex items-center gap-8">
+          <Link
+            href="/boussole"
+            className="font-mono text-xs text-muted transition-colors duration-300 hover:text-accent"
+          >
+            la boussole
+          </Link>
           <a
             href={SITE.instagramUrl}
             target="_blank"
