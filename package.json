@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "telegram:setup": "node scripts/telegram-setup.mjs",
+    "telegram:test": "node scripts/telegram-alert.mjs --test",
+    "alerte": "node scripts/telegram-alert.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.42.2",
