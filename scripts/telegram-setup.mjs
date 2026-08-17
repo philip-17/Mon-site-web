@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Assistant de configuration des alertes Telegram.
-// Vérifie le token, retrouve ton chat_id et renseigne .env.local.
+// Enregistre le token, retrouve ton chat_id, renseigne .env.local et envoie un
+// message de test — tout en une commande.
 //
-//   node scripts/telegram-setup.mjs
+//   node scripts/telegram-setup.mjs --token 123456789:AAF3xQ...
+//   node scripts/telegram-setup.mjs                  (token déjà dans .env.local)
 
+import { parseArgs } from 'node:util';
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -36,8 +39,10 @@ function loadEnvFiles() {
   }
 }
 
-async function callTelegram(token, method) {
-  const response = await fetch(`${API}/bot${token}/${method}`);
+async function callTelegram(token, method, payload) {
+  const response = await fetch(`${API}/bot${token}/${method}`, payload
+    ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }
+    : undefined);
 
   // Telegram répond toujours en JSON : autre chose signale un intermédiaire
   // (proxy d'entreprise, portail captif, pare-feu) qui a intercepté l'appel.
@@ -60,16 +65,20 @@ async function callTelegram(token, method) {
 }
 
 const MODE_EMPLOI = `
-Comment créer le bot (2 minutes, une seule fois) :
+Trois étapes, une seule fois :
 
-  1. Dans Telegram, ouvre une conversation avec @BotFather
-  2. Envoie  /newbot  puis suis les questions (nom, puis identifiant finissant par "bot")
-  3. BotFather te répond avec un token qui ressemble à
-       123456789:AAF3xQ...
-  4. Colle-le dans .env.local à la racine du projet :
-       TELEGRAM_BOT_TOKEN=123456789:AAF3xQ...
-  5. Ouvre la conversation avec TON bot et envoie-lui  /start
-  6. Relance :  node scripts/telegram-setup.mjs
+  1. Dans Telegram, écris à @BotFather :  /newbot
+     (un nom d'affichage libre, puis un identifiant finissant par "bot")
+     Il te répond avec un token du type  123456789:AAF3xQ...
+
+  2. Ouvre la conversation avec TON bot et envoie-lui  /start
+     Indispensable : un bot n'a pas le droit d'écrire le premier.
+
+  3. Reviens ici et lance, en collant ton token :
+
+       node scripts/telegram-setup.mjs --token 123456789:AAF3xQ...
+
+     Le script enregistre tout dans .env.local et t'envoie un message de test.
 `.trim();
 
 /** Ajoute ou met à jour une variable dans .env.local sans toucher au reste. */
@@ -98,14 +107,36 @@ async function upsertEnv(key, value) {
 async function main() {
   loadEnvFiles();
 
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  let values;
+  try {
+    ({ values } = parseArgs({
+      options: {
+        token: { type: 'string' },
+        chat: { type: 'string' },
+        'sans-test': { type: 'boolean' },
+        help: { type: 'boolean', short: 'h' },
+      },
+      allowPositionals: false,
+      strict: true,
+    }));
+  } catch (error) {
+    console.error(`❌ ${error.message}\n\n${MODE_EMPLOI}`);
+    process.exit(2);
+  }
+
+  if (values.help) {
+    console.log(MODE_EMPLOI);
+    return;
+  }
+
+  const token = values.token ?? process.env.TELEGRAM_BOT_TOKEN;
   if (!token) {
-    console.log("⚠️  TELEGRAM_BOT_TOKEN n'est pas encore défini.\n");
+    console.log("⚠️  Aucun token : ni --token, ni TELEGRAM_BOT_TOKEN dans .env.local\n");
     console.log(MODE_EMPLOI);
     process.exit(1);
   }
 
-  // 1. Le token est-il valide ?
+  // 1. Le token est-il valide ? On le vérifie avant de l'écrire sur le disque.
   let bot;
   try {
     bot = await callTelegram(token, 'getMe');
@@ -118,6 +149,11 @@ async function main() {
     throw error;
   }
   console.log(`✅ Token valide — bot « ${bot.first_name} » (@${bot.username})`);
+
+  if (values.token) {
+    const outcome = await upsertEnv('TELEGRAM_BOT_TOKEN', values.token);
+    console.log(`✅ TELEGRAM_BOT_TOKEN ${outcome} dans .env.local`);
+  }
 
   // 2. Qui a écrit au bot ?
   let updates;
@@ -139,34 +175,55 @@ async function main() {
     if (chat) chats.set(chat.id, chat);
   }
 
-  if (chats.size === 0) {
-    console.log(`\n⚠️  Personne n'a encore écrit à @${bot.username}.`);
-    console.log(`   Ouvre la conversation avec @${bot.username} dans Telegram, envoie « /start », puis relance ce script.`);
+  if (chats.size > 0) {
+    console.log('\nConversations détectées :');
+    for (const chat of chats.values()) {
+      const name = [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.title || '(sans nom)';
+      const kind = chat.type === 'private' ? 'privé' : chat.type;
+      console.log(`  • ${chat.id}  —  ${name} (${kind})`);
+    }
+  }
+
+  // 3. Déterminer le destinataire.
+  // --chat et .env.local priment : getUpdates peut légitimement être vide, les
+  // messages non lus expirant au bout de 24 h côté Telegram.
+  let chatId = values.chat ?? process.env.TELEGRAM_CHAT_ID ?? null;
+  if (!chatId && chats.size === 1) [chatId] = chats.keys();
+
+  if (!chatId) {
+    if (chats.size === 0) {
+      console.log(`\n⚠️  Personne n'a encore écrit à @${bot.username}.`);
+      console.log(`   Ouvre la conversation avec @${bot.username} dans Telegram, envoie « /start », puis relance ce script.`);
+    } else {
+      console.log('\n👉 Plusieurs conversations : relance en précisant laquelle,');
+      console.log('   par exemple :  node scripts/telegram-setup.mjs --chat <identifiant ci-dessus>');
+    }
     process.exit(1);
   }
 
-  console.log('\nConversations détectées :');
-  for (const chat of chats.values()) {
-    const name = [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.title || '(sans nom)';
-    const kind = chat.type === 'private' ? 'privé' : chat.type;
-    console.log(`  • ${chat.id}  —  ${name} (${kind})`);
-  }
-
-  // 3. Enregistrer le chat_id.
-  const existing = process.env.TELEGRAM_CHAT_ID;
-  if (existing) {
-    console.log(`\nℹ️  TELEGRAM_CHAT_ID vaut déjà ${existing} — je n'y touche pas.`);
-  } else if (chats.size === 1) {
-    const [chatId] = chats.keys();
+  if (String(chatId) === String(process.env.TELEGRAM_CHAT_ID)) {
+    console.log(`\nℹ️  TELEGRAM_CHAT_ID vaut déjà ${chatId} — inchangé.`);
+  } else {
     const outcome = await upsertEnv('TELEGRAM_CHAT_ID', String(chatId));
     console.log(`\n✅ TELEGRAM_CHAT_ID=${chatId} ${outcome} dans .env.local`);
-  } else {
-    console.log('\n👉 Plusieurs conversations : choisis-en une et ajoute-la dans .env.local');
-    console.log('   TELEGRAM_CHAT_ID=<identifiant ci-dessus>');
-    process.exit(1);
   }
 
-  console.log('\nTout est prêt. Teste l\'envoi avec :\n   node scripts/telegram-alert.mjs --test');
+  // 4. Envoyer le message de test.
+  if (values['sans-test']) {
+    console.log('\nTout est prêt. Teste l\'envoi avec :\n   node scripts/telegram-alert.mjs --test');
+    return;
+  }
+
+  await callTelegram(token, 'sendMessage', {
+    chat_id: chatId,
+    parse_mode: 'HTML',
+    text: [
+      '✅ <b>Configuration terminée</b>',
+      '',
+      'Les alertes marché arriveront dans cette conversation.',
+    ].join('\n'),
+  });
+  console.log('\n🎉 Message de test envoyé — regarde Telegram, tu dois l\'avoir reçu.');
 }
 
 main().catch((error) => {

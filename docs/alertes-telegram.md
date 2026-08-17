@@ -16,49 +16,63 @@ Deux scripts, aucune dépendance à installer :
 
 ## 1. Créer le bot (une seule fois, ~2 minutes)
 
-1. Dans Telegram, ouvre une conversation avec **@BotFather**.
-2. Envoie `/newbot`, puis réponds aux deux questions :
+Les deux premières étapes ne peuvent être faites que depuis ton compte Telegram :
+c'est lui qui devient propriétaire du bot, et c'est ton `/start` qui crée la
+conversation dans laquelle les alertes seront livrées.
+
+1. Dans Telegram, ouvre une conversation avec **@BotFather** et envoie `/newbot`.
+   Réponds aux deux questions :
    - un nom d'affichage libre (ex. « Mes alertes marché ») ;
    - un identifiant technique qui **doit finir par `bot`** (ex. `philip_marche_bot`).
-3. BotFather répond avec un token du type `123456789:AAF3xQ...`.
-4. Crée le fichier `.env.local` à la racine du projet (copie de `.env.example`) :
 
-   ```bash
-   cp .env.example .env.local
-   ```
+   BotFather répond avec un token du type `123456789:AAF3xQ...`.
 
-   puis colle le token :
-
-   ```
-   TELEGRAM_BOT_TOKEN=123456789:AAF3xQ...
-   ```
-
-5. **Étape indispensable :** ouvre la conversation avec *ton* bot et envoie-lui
+2. **Étape indispensable :** ouvre la conversation avec *ton* bot et envoie-lui
    `/start`. Un bot Telegram n'a pas le droit d'écrire le premier — sans ce
-   message, tous les envois échoueront avec « chat not found ».
+   message, tous les envois échouent avec « chat not found ».
 
-6. Lance l'assistant, qui retrouve et enregistre ton `chat_id` tout seul :
+3. Lance l'assistant en lui passant le token. Il vérifie le token, retrouve ton
+   `chat_id`, écrit `.env.local` et t'envoie un message de test :
 
    ```bash
-   npm run telegram:setup
+   node scripts/telegram-setup.mjs --token 123456789:AAF3xQ...
    ```
 
    ```
    ✅ Token valide — bot « Mes alertes marché » (@philip_marche_bot)
+   ✅ TELEGRAM_BOT_TOKEN ajouté dans .env.local
 
    Conversations détectées :
      • 123456789  —  Philip (privé)
 
    ✅ TELEGRAM_CHAT_ID=123456789 ajouté dans .env.local
+
+   🎉 Message de test envoyé — regarde Telegram, tu dois l'avoir reçu.
    ```
 
-7. Vérifie que le message arrive bien :
+C'est tout. `.env.local` n'est pas versionné : ton token ne partira jamais sur
+GitHub.
 
-   ```bash
-   npm run telegram:test
-   ```
+> Le token passé en `--token` reste dans l'historique de ton terminal. Si ça te
+> gêne, crée `.env.local` toi-même (`cp .env.example .env.local`), colle le token
+> dedans, et lance `node scripts/telegram-setup.mjs` sans argument.
 
-`.env.local` n'est pas versionné : ton token ne partira jamais sur GitHub.
+Options utiles : `--chat <id>` pour choisir la conversation quand plusieurs sont
+détectées, `--sans-test` pour ne pas envoyer le message de test.
+
+### Accès réseau requis
+
+La machine qui envoie les alertes doit pouvoir joindre `api.telegram.org` en
+HTTPS. Sur un poste personnel c'est acquis. **Dans un environnement Claude Code
+sur le web, ce n'est pas le cas par défaut** : il faut ajouter `api.telegram.org`
+à la liste des hôtes autorisés dans les réglages réseau de l'environnement,
+sinon les scripts échouent avec :
+
+```
+❌ Réponse inattendue de api.telegram.org (HTTP 403) : Host not in allowlist
+```
+
+Cela vaut aussi bien pour la configuration que pour la tâche horaire elle-même.
 
 ---
 
@@ -184,9 +198,9 @@ Ne mets pas de `--dry-run` dans ce prompt : le message ne partirait pas.
 | --- | --- |
 | `TELEGRAM_BOT_TOKEN n'est pas défini` | `.env.local` absent ou vide → reprends l'étape 1 |
 | `Telegram a refusé l'envoi (401)` | Token incorrect → recopie la ligne entière de @BotFather |
-| `chat not found` | Tu n'as pas envoyé `/start` à ton bot, ou le `chat_id` est faux → relance `npm run telegram:setup` |
-| `Personne n'a encore écrit à @ton_bot` | Envoie `/start` à ton bot, puis relance l'assistant |
-| `Réponse inattendue de api.telegram.org` | Un proxy ou un pare-feu bloque `api.telegram.org` sur cette machine |
+| `chat not found` | Tu n'as pas envoyé `/start` à ton bot, ou le `chat_id` est faux → relance l'assistant |
+| `Personne n'a encore écrit à @ton_bot` | Envoie `/start` à ton bot, puis relance l'assistant. Les messages non lus expirant au bout de 24 h, si le `chat_id` est déjà dans `.env.local` l'assistant s'en contente |
+| `Réponse inattendue de api.telegram.org` | `api.telegram.org` est bloqué sur cette machine → voir « Accès réseau requis » plus haut |
 | `Un webhook est actif sur ce bot` | Supprime-le : `curl "https://api.telegram.org/bot<TON_TOKEN>/deleteWebhook"` |
 
 Le script sort en code `1` en cas d'échec, `0` si l'envoi a réussi ou a été
