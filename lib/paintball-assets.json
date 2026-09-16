@@ -1,0 +1,24 @@
+{
+  "_comment": "Visuels générés via Higgsfield. `base` + `files` = URL distante ; scripts/fetch-paintball-assets.mjs les rapatrie dans public/paintball/<clé>.png.",
+  "base": "https://d8j0ntlcm91z4.cloudfront.net/user_3EBYQscg1xCMAiI2rQCDtXWq6iq",
+  "files": {
+    "hero": "hf_20260916_082923_72eb1ef4-797c-4b05-a51e-6f9331e0b0e0.png",
+    "squad": "hf_20260916_083031_0a89a69d-9b7f-4419-92bc-189abf2ef2b8.png",
+    "burst": "hf_20260916_082923_fdc26ef2-e11b-4753-b5a9-9b438bdd3f3a.png",
+    "arena": "hf_20260916_082923_afd56074-0fbc-4d58-a409-2b9f35b21e5b.png",
+    "aerien": "hf_20260916_083032_39ab44a3-5e74-4dee-98f2-8e14bd043a4a.png",
+    "lanceurMilsim": "hf_20260916_082923_7f53b2df-d889-4808-b41d-0947d6637eba.png",
+    "lanceurSpeed": "hf_20260916_082924_7fe5d6ab-28b9-4b13-90c5-cfa2896bd7a3.png",
+    "lanceurPump": "hf_20260916_082923_694221be-262a-4d61-b852-18f20c61cf2d.png",
+    "lanceurSniper": "hf_20260916_082924_afdd211d-b0b5-4acd-b7fe-022367539383.png",
+    "canonAlu": "hf_20260916_083032_dca4f622-995a-4df8-9ccb-314a4cc628a8.png",
+    "canonCarbone": "hf_20260916_082923_c15ee22d-a534-4cb4-8910-98e748b88faa.png",
+    "billesOrange": "hf_20260916_082924_69a952e4-8ffe-4293-bd68-0cf5d3757b3c.png",
+    "billesTournoi": "hf_20260916_082924_1e34141f-eb3c-4b7a-b977-d38aa1adc69b.png",
+    "billesPremium": "hf_20260916_083032_f2a3a7c3-9860-4e96-8e82-f26e41ad5a38.png",
+    "masque": "hf_20260916_083032_9969a71f-2b1c-4237-b9ba-0697880e3a6b.png",
+    "pack": "hf_20260916_083032_afb7115e-791d-47a2-b08d-d27230d4206e.png",
+    "loader": "hf_20260916_083032_562c6289-8003-4eee-8fdd-2a5a3b860f62.png",
+    "bouteille": "hf_20260916_083032_7bcbe6a3-1636-4c00-b453-7dd458955a93.png"
+  }
+}

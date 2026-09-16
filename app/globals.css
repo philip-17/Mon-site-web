@@ -13,6 +13,10 @@
   --faint: #7f8494;
   --accent: #ff4d00;
   --accent-soft: #ff6b2c;
+  /* Second accent, réservé au site paintball : le vert acide des billes
+     de tournoi. Il n'apparaît jamais sur le portfolio. */
+  --toxic: #c8ff3d;
+  --toxic-soft: #a4d92b;
   --line: rgba(233, 234, 240, 0.08);
 }
 
@@ -24,6 +28,8 @@
   --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-toxic: var(--toxic);
+  --color-toxic-soft: var(--toxic-soft);
   --color-line: var(--line);
 
   --font-sans: var(--font-outfit), system-ui, sans-serif;
