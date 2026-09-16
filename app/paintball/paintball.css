@@ -1,0 +1,91 @@
+/* ---------------------------------------------------------------------------
+   Styles propres au site paintball.
+   Importé par app/paintball/layout.tsx uniquement : rien ici ne fuit sur le
+   portfolio. Les tokens de couleur (--accent, --toxic) viennent de globals.css.
+--------------------------------------------------------------------------- */
+
+/* Grille technique de fond, façon plan de terrain. Posée en ::before pour
+   rester un calque unique, jamais repeint au scroll. */
+.pb-grid {
+  position: relative;
+}
+.pb-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(233, 234, 240, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(233, 234, 240, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  /* Fondu vers les bords : la grille ne coupe jamais net */
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 100%);
+}
+
+/* Halo pulsé des marqueurs de la carte. Transform/opacity uniquement. */
+@keyframes pb-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.pb-ping {
+  animation: pb-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* Défilement horizontal sans barre visible (carrousel d'avis) */
+.pb-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.pb-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Éclaboussure décorative : un blob organique flouté, posé derrière le contenu */
+.pb-splat {
+  position: absolute;
+  border-radius: 46% 54% 38% 62% / 58% 42% 58% 42%;
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-ping {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Bandeau défilant
+--------------------------------------------------------------------------- */
+
+/* La piste contient deux copies identiques du contenu et glisse de -50 % :
+   la boucle est donc parfaitement continue, sans saut visible. */
+@keyframes pb-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.pb-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: pb-marquee 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-marquee-track {
+    animation: none;
+  }
+}
